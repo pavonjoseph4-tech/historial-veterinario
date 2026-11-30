@@ -167,3 +167,17 @@ El paso a paso detallado está en `tutoriales/05-flujo-de-trabajo-diario.md` del
 | `node: bad option: --env-file-if-exists` o errores con `.ts` | Node.js viejo | Instala Node 24: `node --version` debe decir v24 o superior |
 | `Executable doesn't exist` en Playwright | Falta el navegador | `npx playwright install chromium` |
 | La CI falla pero en tu máquina pasa | No corriste `npm run check` o falta un archivo en el commit | Lee el log en la pestaña **Actions** del repositorio |
+
+---
+
+## Recreación de 3 Pantallas (H1.2 · VetCare)
+
+Recreación funcional en **HTML5, CSS3 y JavaScript puro** (sin frameworks ni dependencias externas) bajo la marca propia **VetCare** (`#0D9488`, `#0F172A`, `#F8FAFC`), alojada en [`clon/`](clon/).
+
+### Comparación lado a lado (Sitio de referencia vs. VetCare)
+
+| Pantalla | Referencia (PetDesk) | Recreación Escritorio (`1280 px`) | Recreación Móvil (`375 px`) |
+| :--- | :---: | :---: | :---: |
+| **1. Inicio (`clon/index.html`)** | ![PetDesk Inicio](<docs/img/hallazgo 1.png>) | ![VetCare Inicio 1280px](docs/img/vetcare-inicio-1280.png) | ![VetCare Inicio 375px](docs/img/vetcare-inicio-375.png) |
+| **2. Listado (`clon/listado.html`)** | ![PetDesk Estructura](<docs/img/Hallazgo 2.png>) | ![VetCare Listado 1280px](docs/img/vetcare-listado-1280.png) | ![VetCare Listado 375px](docs/img/vetcare-listado-375.png) |
+| **3. Detalle (`clon/detalle.html`)** | ![PetDesk Navegación](docs/img/Hallazgo-3.png) | ![VetCare Detalle 1280px](docs/img/vetcare-detalle-1280.png) | ![VetCare Detalle 375px](docs/img/vetcare-detalle-375.png) |
