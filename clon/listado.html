@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Listado y filtrado de pacientes veterinarios en VetCare.">
+  <title>Listado de Pacientes · VetCare</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="top-banner">
+    Directorio activo: <strong>Consulta y filtra expedientes clínicos en tiempo real</strong>
+  </div>
+
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Navegación principal">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M3 12h4l3-7 4 14 3-7h4"/>
+          </svg>
+        </span>
+        VetCare
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu">
+        Menú
+      </button>
+
+      <ul class="nav-links" id="navMenu">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="listado.html" class="active">Pacientes</a></li>
+        <li><a href="detalle.html?id=1">Historial Clínico</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section container">
+    <div class="section-header">
+      <div>
+        <h1>Pacientes Registrados</h1>
+        <p id="resultsCounter" aria-live="polite">Mostrando pacientes activos</p>
+      </div>
+      <a href="index.html" class="btn btn-outline">&larr; Volver al inicio</a>
+    </div>
+
+    <section class="toolbar" aria-label="Filtros de búsqueda">
+      <label for="searchInput" hidden>Buscar por nombre, raza o tutor</label>
+      <input type="search" id="searchInput" placeholder="Filtrar por mascota, raza o nombre del tutor...">
+
+      <label for="speciesFilter" hidden>Filtrar por especie</label>
+      <select id="speciesFilter">
+        <option value="todos">Todas las especies</option>
+        <option value="Canino">Caninos</option>
+        <option value="Felino">Felinos</option>
+        <option value="Exótico">Exóticos</option>
+      </select>
+
+      <label for="statusFilter" hidden>Filtrar por estado</label>
+      <select id="statusFilter">
+        <option value="todos">Todos los estados</option>
+        <option value="Estable">Estable</option>
+        <option value="En seguimiento">En seguimiento</option>
+      </select>
+    </section>
+
+    <section class="cards-grid" id="patientsGrid" aria-label="Resultados de pacientes"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>VetCare</strong> · Directorio Clínico Veterinario</p>
+      <p>Vista responsiva 375 px / 1280 px</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
