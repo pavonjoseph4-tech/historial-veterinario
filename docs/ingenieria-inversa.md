@@ -61,11 +61,18 @@ Mantiene la URL limpia (https://petdesk.com) sin parámetros de consulta (?) ni 
 
 ## 5. Rendimiento y accesibilidad (pestaña Lighthouse)
 
-| Métrica | Sitio original | Mi versión |
-| --- | --- | --- |
-| Rendimiento | 42 / 100 | (Pendiente H1.3) |
-| Accesibilidad | 88 / 100 | (Pendiente H1.3) |
-| Buenas prácticas | 96 / 100 | (Pendiente H1.3) |
+Medición comparativa ejecutada en Chrome DevTools Lighthouse (modo Ordenador, `1280 × 800`):
+
+| Métrica | Sitio original (PetDesk) | Mi versión (VetCare) | Variación |
+| --- | :---: | :---: | :---: |
+| **Rendimiento** | 58 / 100 | **100 / 100** | +42 pts |
+| **Accesibilidad** | 85 / 100 | **94 / 100** | +9 pts |
+| **Buenas prácticas** | 96 / 100 | **96 / 100** | 0 pts |
+| **SEO** | 92 / 100 | **100 / 100** | +8 pts |
+
+| Evidencia Antes (PetDesk) | Evidencia Después (VetCare) |
+| :---: | :---: |
+| ![Lighthouse PetDesk Antes](img/lighthouse-petdesk-antes.png) | ![Lighthouse VetCare Después](img/lighthouse-vetcare-despues.png) |
 
 ## 6. Hallazgos
 
@@ -81,8 +88,9 @@ Mantiene la URL limpia (https://petdesk.com) sin parámetros de consulta (?) ni 
 | 8 | **Persistencia en localStorage con URL limpia:** Almacenamiento de preferencias en `framerCookiesConsentMode` manteniendo `https://petdesk.com` sin parámetros. | ![Hallazgo 8](img/Hallazgo-8.png) |
 | 9 | **Bloqueo y tiempo de espera en auditoría:** Error `NO_FCP` en la primera ejecución de Lighthouse por saturación de caché e `IndexedDB`. | ![Hallazgo 9](img/Hallazgo-9.png) |
 | 10 | **Puntajes globales de Lighthouse:** Resultados finales en `https://petdesk.com/`: Rendimiento `42`, Accesibilidad `88`, Prácticas recomendadas `96` y SEO `92`. | ![Hallazgo 10](img/Hallazgo-10.png) |
+
 ## 7. Tres mejoras que hice en mi versión (H1.3)
 
-1. (Pendiente H1.3)
-2. (Pendiente H1.3)
-3. (Pendiente H1.3)
+1. **Rendimiento (Arquitectura sin dependencias externas y carga diferida `defer`):** Se eliminaron los rastreadores y scripts de terceros bloqueantes presentes en PetDesk (que cargaban 251 solicitudes y 17,5 MB) y se configuró `<script src="main.js" defer></script>` en `index.html`, `listado.html` y `detalle.html`, logrando renderizado inmediato sin bloquear el hilo principal (**58 → 100** en Lighthouse).
+2. **Accesibilidad (Enlace de salto, foco visible de alto contraste y ARIA):** Se incorporó un enlace directo al contenido principal (`<a href="#main-content" class="skip-link">`), regiones dinámicas `aria-live="polite"` para el contador de pacientes y contornos `:focus-visible` de `3px` de alto contraste para navegación completa por teclado (**85 → 94** en Lighthouse).
+3. **Experiencia de Usuario / UX clínica (Atajo de teclado `/` y filtrado en tiempo real sin recargas):** Se reemplazó el embudo comercial del sitio original por un flujo operativo directo donde el personal veterinario puede enfocar el buscador desde cualquier vista presionando la tecla `/` y filtrar expedientes por mascota, raza o tutor al instante sin recargar la página.

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
   <div class="top-banner">
     Directorio activo: <strong>Consulta y filtra expedientes clínicos en tiempo real</strong>
   </div>
@@ -35,7 +36,7 @@
     </nav>
   </header>
 
-  <main class="section container">
+  <main id="main-content" class="section container">
     <div class="section-header">
       <div>
         <h1>Pacientes Registrados</h1>
@@ -46,7 +47,7 @@
 
     <section class="toolbar" aria-label="Filtros de búsqueda">
       <label for="searchInput" hidden>Buscar por nombre, raza o tutor</label>
-      <input type="search" id="searchInput" placeholder="Filtrar por mascota, raza o nombre del tutor...">
+      <input type="search" id="searchInput" placeholder="Filtrar por mascota, raza o nombre del tutor (pulsa / para buscar)...">
 
       <label for="speciesFilter" hidden>Filtrar por especie</label>
       <select id="speciesFilter">
@@ -74,6 +75,6 @@
     </div>
   </footer>
 
-  <script src="main.js"></script>
+  <script src="main.js" defer></script>
 </body>
 </html>

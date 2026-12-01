@@ -272,3 +272,17 @@ if (patientNameEl) {
     renderTimeline();
   });
 }
+
+// Mejora H1.3 (UX): Atajo de teclado '/' para enfocar el buscador clínico
+document.addEventListener("keydown", (event) => {
+  const tag = document.activeElement?.tagName;
+  if (event.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+    const searchBox =
+      document.getElementById("searchInput") ||
+      document.getElementById("heroQuery");
+    if (searchBox) {
+      event.preventDefault();
+      searchBox.focus();
+    }
+  }
+});
