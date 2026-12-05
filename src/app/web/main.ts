@@ -1,5 +1,15 @@
-// Punto de entrada del frontend. Solo arranca las pantallas de cada funcionalidad;
-// la lógica de cada una vive en su propia carpeta (src/tasks, src/sales, src/products…).
-import { startTaskView } from '../../tasks/task.view.ts';
+import { startAppointmentView } from '../../appointments/appointment.view.ts';
+import { startConsultationView } from '../../consultations/consultation.view.ts';
+import { startDiagnosisView } from '../../diagnoses/diagnosis.view.ts';
+import { startOwnerView } from '../../owners/owner.view.ts';
+import { startPetView } from '../../pets/pet.view.ts';
+import { startTreatmentView } from '../../treatments/treatment.view.ts';
+import { startVaccinationView } from '../../vaccinations/vaccination.view.ts';
 
-startTaskView();
+startOwnerView();
+startPetView();
+startConsultationView();
+startDiagnosisView();
+startTreatmentView();
+startVaccinationView();
+startAppointmentView();
