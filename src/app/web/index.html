@@ -3,38 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
+    <meta name="description" content="VetCare · Sistema de historia clínica veterinaria" />
+    <title>VetCare · Historia clínica veterinaria</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
+      <h1>VetCare · Historia clínica veterinaria</h1>
+      <p>Gestión modular de propietarios, pacientes, consultas, diagnósticos, tratamientos, vacunas y citas.</p>
     </header>
 
     <main>
-      <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
-        <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
-          <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
-            <button type="submit">Agregar</button>
-          </div>
-          <p id="form-error" class="error" role="alert"></p>
-        </form>
+      <section aria-labelledby="modules-title">
+        <h2 id="modules-title">Módulos clínicos activos</h2>
+        <ul>
+          <li><strong>Propietarios (<code>/api/owners</code>):</strong> Registro y contacto de tutores.</li>
+          <li><strong>Pacientes (<code>/api/pets</code>):</strong> Expedientes clínicos de mascotas.</li>
+          <li><strong>Consultas (<code>/api/consultations</code>):</strong> Línea de tiempo de atención médica.</li>
+          <li><strong>Diagnósticos (<code>/api/diagnoses</code>):</strong> Catálogo clínico asociado a consultas.</li>
+          <li><strong>Tratamientos (<code>/api/treatments</code>):</strong> Prescripciones, dosis y frecuencia.</li>
+          <li><strong>Vacunas (<code>/api/vaccinations</code>):</strong> Esquema preventivo y refuerzos.</li>
+          <li><strong>Citas (<code>/api/appointments</code>):</strong> Agenda y controles médicos.</li>
+        </ul>
       </section>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
+      <section aria-labelledby="pets-title">
+        <h2 id="pets-title">Pacientes registrados <span id="pet-count" class="count">(0)</span></h2>
+        <ul id="pet-list" class="task-list"></ul>
+        <p id="empty-state" class="muted">Aún no hay pacientes cargados en la base de datos.</p>
+        <p id="status-message" class="muted" role="status"></p>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
+      <p>VetCare · Proyecto n.º 16 · Lenguaje de Programación · 2026</p>
     </footer>
 
     <script type="module" src="./main.ts"></script>

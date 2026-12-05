@@ -1,14 +1,23 @@
-// Arma la aplicación Express: conecta las rutas de cada funcionalidad del producto.
-// Recibe sus dependencias (el pool de la base de datos) en lugar de crearlas: así las
-// pruebas de integración pueden pasar la base de pruebas.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { createAppointmentRepository } from '../appointments/appointment.repository.ts';
+import { createAppointmentRouter } from '../appointments/appointment.routes.ts';
+import { createConsultationRepository } from '../consultations/consultation.repository.ts';
+import { createConsultationRouter } from '../consultations/consultation.routes.ts';
+import { createDiagnosisRepository } from '../diagnoses/diagnosis.repository.ts';
+import { createDiagnosisRouter } from '../diagnoses/diagnosis.routes.ts';
+import { createOwnerRepository } from '../owners/owner.repository.ts';
+import { createOwnerRouter } from '../owners/owner.routes.ts';
+import { createPetRepository } from '../pets/pet.repository.ts';
+import { createPetRouter } from '../pets/pet.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
-import { createTaskRepository } from '../tasks/task.repository.ts';
-import { createTaskRouter } from '../tasks/task.routes.ts';
+import { createTreatmentRepository } from '../treatments/treatment.repository.ts';
+import { createTreatmentRouter } from '../treatments/treatment.routes.ts';
+import { createVaccinationRepository } from '../vaccinations/vaccination.repository.ts';
+import { createVaccinationRouter } from '../vaccinations/vaccination.routes.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
@@ -36,14 +45,19 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Una línea por funcionalidad. Cuando agregues src/sales, aquí va /api/sales.
-  app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
+  // Funcionalidades clínicas de VetCare (Screaming Architecture)
+  app.use('/api/owners', createOwnerRouter(createOwnerRepository(pool)));
+  app.use('/api/pets', createPetRouter(createPetRepository(pool)));
+  app.use('/api/consultations', createConsultationRouter(createConsultationRepository(pool)));
+  app.use('/api/diagnoses', createDiagnosisRouter(createDiagnosisRepository(pool)));
+  app.use('/api/treatments', createTreatmentRouter(createTreatmentRepository(pool)));
+  app.use('/api/vaccinations', createVaccinationRouter(createVaccinationRepository(pool)));
+  app.use('/api/appointments', createAppointmentRouter(createAppointmentRepository(pool)));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada' });
   });
 
-  // En producción el mismo servidor entrega el frontend ya construido (npm run build).
   if (existsSync(webDist)) {
     app.use(express.static(webDist));
     app.get(/^\/(?!api\/).*/, (_req, res) => {
