@@ -3,6 +3,7 @@
 > Documento de requisitos del producto (Product Requirements Document).
 > Complétalo en el Sprint 0 (historia H0.3) y pide la aprobación del profesor en un Issue.
 > Cada requisito funcional (RF) se convierte en un Issue con la plantilla "Historia de usuario".
+
 | Campo | Valor |
 | --- | --- |
 | Alumno | Joseph Pavón |
@@ -28,10 +29,11 @@ Un médico veterinario localiza el expediente de una mascota y registra una nuev
 
 1. Gestión de propietarios (registro, búsqueda y actualización de datos de contacto).
 2. Gestión de mascotas/pacientes vinculadas a su propietario (especie, raza, sexo, fecha de nacimiento, peso y alergias).
-3. Registro y línea de tiempo cronológica de consultas clínicas (motivo, anamnesis, signos vitales, diagnóstico y observaciones).
-4. Gestión de tratamientos y prescripciones médicas asociadas a cada consulta.
-5. Control de esquema de vacunación (vacunas aplicadas, lote, fecha de aplicación y fecha de próximo refuerzo).
-6. Agenda básica de próximas citas y controles preventivos.
+3. Registro y línea de tiempo cronológica de consultas clínicas (motivo, anamnesis, signos vitales, peso y observaciones).
+4. Catálogo normalizado de diagnósticos clínicos asociados a las consultas (relación muchos a muchos).
+5. Gestión de tratamientos y prescripciones médicas asociadas a cada consulta.
+6. Control de esquema de vacunación (vacunas aplicadas, lote, fecha de aplicación y fecha de próximo refuerzo).
+7. Agenda básica de próximas citas y controles preventivos.
 
 ### Funcionalidades → carpetas de `src/` (screaming architecture)
 
@@ -40,6 +42,7 @@ Un médico veterinario localiza el expediente de una mascota y registra una nuev
 | Propietarios | `src/owners` |
 | Mascotas / Pacientes | `src/pets` |
 | Consultas clínicas | `src/consultations` |
+| Diagnósticos clínicos | `src/diagnoses` |
 | Tratamientos y recetas | `src/treatments` |
 | Vacunación | `src/vaccinations` |
 | Citas y controles | `src/appointments` |
@@ -59,7 +62,7 @@ Un médico veterinario localiza el expediente de una mascota y registra una nuev
 | RF-01 | Registrar, listar, editar y buscar propietarios por nombre, cédula o teléfono. | alta |
 | RF-02 | Registrar y actualizar mascotas asociadas a un propietario (especie, raza, sexo, peso, fecha de nacimiento). | alta |
 | RF-03 | Visualizar el expediente clínico unificado de una mascota con su historial cronológico ordenado del más reciente al más antiguo. | alta |
-| RF-04 | Registrar una consulta médica vinculada a una mascota con motivo, diagnóstico, peso actual y notas clínicas. | alta |
+| RF-04 | Registrar una consulta médica vinculada a una mascota con motivo, diagnósticos asociados, peso actual y notas clínicas. | alta |
 | RF-05 | Asociar uno o varios medicamentos/tratamientos (dosis, frecuencia, duración) a una consulta clínica. | media |
 | RF-06 | Registrar vacunas aplicadas a una mascota indicando nombre del biológico, fecha de aplicación y fecha sugerida de próximo refuerzo. | alta |
 | RF-07 | Agendar y filtrar citas de control veterinario por fecha y estado (pendiente, completada, cancelada). | media |
@@ -76,8 +79,7 @@ Un médico veterinario localiza el expediente de una mascota y registra una nuev
 
 ## 8. Modelo de datos
 
-Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones.
-GitHub dibuja diagramas Mermaid; edita este ejemplo:
+Diagrama entidad-relación (8 tablas en PostgreSQL) con tipos de datos, claves primarias (`PK`), claves foráneas (`FK`), claves únicas (`UK`) y cardinalidades. La relación **muchos a muchos (`N:M`)** entre **consultas** y **diagnósticos** se resuelve mediante la tabla intermedia `CONSULTA_DIAGNOSTICOS`.
 
 ```mermaid
 erDiagram
@@ -86,6 +88,8 @@ erDiagram
   MASCOTAS ||--o{ VACUNAS : recibe
   MASCOTAS ||--o{ CITAS : agenda
   CONSULTAS ||--o{ TRATAMIENTOS : incluye
+  CONSULTAS ||--o{ CONSULTA_DIAGNOSTICOS : registra
+  DIAGNOSTICOS ||--o{ CONSULTA_DIAGNOSTICOS : clasifica
 
   PROPIETARIOS {
     int id PK
@@ -114,9 +118,24 @@ erDiagram
     int mascota_id FK
     timestamptz fecha_consulta
     text motivo
-    text diagnostico
     numeric peso_actual_kg
     text observaciones
+  }
+
+  DIAGNOSTICOS {
+    int id PK
+    text codigo UK
+    text nombre
+    text categoria
+    text descripcion
+  }
+
+  CONSULTA_DIAGNOSTICOS {
+    int id PK
+    int consulta_id FK
+    int diagnostico_id FK
+    boolean es_principal
+    text notas_clinicas
   }
 
   TRATAMIENTOS {
@@ -146,10 +165,23 @@ erDiagram
   }
 ```
 
+### Resumen de tablas, relaciones y restricciones
+
+| Tabla (ES / SQL) | Módulo | Claves y restricciones principales | Relación |
+| --- | --- | --- | --- |
+| `PROPIETARIOS` (`owners`) | `src/owners` | `id` PK, `cedula` UNIQUE NOT NULL | `1:N` hacia `MASCOTAS` |
+| `MASCOTAS` (`pets`) | `src/pets` | `id` PK, `propietario_id` FK → `PROPIETARIOS(id)` (`ON DELETE RESTRICT`) | `1:N` hacia `CONSULTAS`, `VACUNAS`, `CITAS` |
+| `CONSULTAS` (`consultations`) | `src/consultations` | `id` PK, `mascota_id` FK → `MASCOTAS(id)` (`ON DELETE RESTRICT`) | `1:N` hacia `TRATAMIENTOS` y `CONSULTA_DIAGNOSTICOS` |
+| `DIAGNOSTICOS` (`diagnoses`) | `src/diagnoses` | `id` PK, `codigo` UNIQUE NOT NULL, `nombre` NOT NULL | `1:N` hacia `CONSULTA_DIAGNOSTICOS` |
+| `CONSULTA_DIAGNOSTICOS` (`consultation_diagnoses`) | `src/consultations` / `src/diagnoses` | `id` PK, `consulta_id` FK (`ON DELETE CASCADE`), `diagnostico_id` FK (`ON DELETE RESTRICT`), `UNIQUE(consulta_id, diagnostico_id)` | **Tabla puente `N:M`** entre `CONSULTAS` y `DIAGNOSTICOS` |
+| `TRATAMIENTOS` (`treatments`) | `src/treatments` | `id` PK, `consulta_id` FK → `CONSULTAS(id)` (`ON DELETE CASCADE`) | `N:1` hacia `CONSULTAS` |
+| `VACUNAS` (`vaccinations`) | `src/vaccinations` | `id` PK, `mascota_id` FK → `MASCOTAS(id)` (`ON DELETE RESTRICT`) | `N:1` hacia `MASCOTAS` |
+| `CITAS` (`appointments`) | `src/appointments` | `id` PK, `mascota_id` FK → `MASCOTAS(id)` (`ON DELETE RESTRICT`), `estado` CHECK (`pendiente`, `completada`, `cancelada`) | `N:1` hacia `MASCOTAS` |
+
 ## 9. Reto técnico distintivo
 
 **Línea de tiempo clínica unificada y alertas de refuerzos preventivos (inspirado en PetDesk) con paginación eficiente sobre más de 10.000 registros:**
-Consolidar en una sola vista cronológica eventos heterogéneos de cada mascota (consultas médicas, tratamientos activos, vacunas aplicadas y citas programadas) sin degradar el rendimiento de PostgreSQL ni congelar la interfaz. Se resolverá mediante consultas SQL parametrizadas con índices compuestos en `(mascota_id, fecha_consulta DESC)` y `(mascota_id, proximo_refuerzo)`, paginación por cursor o límite en el servidor y carga bajo demanda en el cliente.
+Consolidar en una sola vista cronológica eventos heterogéneos de cada mascota (consultas médicas, diagnósticos asociados, tratamientos activos, vacunas aplicadas y citas programadas) sin degradar el rendimiento de PostgreSQL ni congelar la interfaz. Se resolverá mediante consultas SQL parametrizadas con índices compuestos en `(mascota_id, fecha_consulta DESC)` y `(mascota_id, proximo_refuerzo)`, paginación por cursor o límite en el servidor y carga bajo demanda en el cliente.
 
 ## 10. Riesgos y preguntas abiertas
 
