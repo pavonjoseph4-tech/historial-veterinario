@@ -76,7 +76,7 @@ export class DoublyLinkedList<T> {
       current = current!.next;
     }
     current!.prev!.next = current!.next;
-    current!.next!.prev = current.prev;
+    current!.next!.prev = current!.prev;
     this.count--;
     return current!.value;
     }
