@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
 import { Queue } from '../../src/shared/structures/queue.js';
+import { HashTable } from '../../src/shared/structures/hash-table.js';
 
 describe('DoublyLinkedList (H3.1)', () => {
   it ('append y prepend agregan al final y al inicio', () => {
@@ -84,8 +85,60 @@ describe('Queue (H3.3)', () => {
 });
 
 describe('HashTable (H3.4)', () => {
-  it.todo('set y get guardan y recuperan por clave');
-  it.todo('resuelve colisiones sin perder datos');
-  it.todo('crece (rehash) al superar el factor de carga');
-  it.todo('busca en tiempo constante promedio con 10.000 claves');
+  it('set y get guardan y recuperan por clave', () => {
+    const table = new HashTable<string>();
+    table.set('V-12345678', 'Juan');
+    table.set('V-87654321', 'Maria');
+
+    expect(table.size).toBe(2);
+    expect(table.get('V-12345678')).toBe('Juan');
+    expect(table.has('V-87654321')).toBe(true);
+    expect(table.get('V-00000000')).toBeUndefined();
+    expect(table.delete('V-12345678')).toBe(true);
+    expect(table.size).toBe(1);
+  });
+
+  it('resuelve colisiones sin perder datos', () => {
+    const table = new HashTable<number>();
+    table.set('ab', 1);
+    table.set('ba', 2);
+    table.set('cd', 3);
+    table.set('dc', 4);
+
+    expect(table.get('ab')).toBe(1);
+    expect(table.get('ba')).toBe(2);
+    expect(table.get('cd')).toBe(3);
+    expect(table.get('dc')).toBe(4);
+    expect(table.size).toBe(4);
+  });
+
+  it('crece (rehash) al superar el factor de carga', () => {
+    const table = new HashTable<number>();
+    for (let i = 0; i < 100; i += 1) {
+      table.set(`clave-${i}`, i);
+    }
+
+    expect(table.size).toBe(100);
+    for (let i = 0; i < 100; i += 1) {
+      expect(table.get(`clave-${i}`)).toBe(i);
+    }
+  });
+
+  it('busca en tiempo constante promedio con 10.000 claves', () => {
+    const table = new HashTable<number>();
+    const total = 10_000;
+
+    for (let i = 0; i < total; i += 1) {
+      table.set(`V-${i}`, i);
+    }
+
+    const start = performance.now();
+    for (let i = 0; i < total; i += 1) {
+      expect(table.get(`V-${i}`)).toBe(i);
+    }
+    const elapsed = performance.now() - start;
+
+    expect(table.size).toBe(total);
+    expect(elapsed).toBeLessThan(500);
+  });
 });
